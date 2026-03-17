@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>KisanMitra – Farm to Table Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --earth:    #2C1810;
+    --soil:     #5C3317;
+    --harvest:  #D47C0F;
+    --grain:    #E8C870;
+    --leaf:     #3A7D44;
+    --seedling: #7AB648;
+    --cream:    #FDF6E3;
+    --mist:     #F5EDD8;
+    --sky:      #E8F4F0;
+    --text:     #1A1208;
+    --muted:    #7A6952;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+  /* ---- HERO ---- */
+  .hero{
+    background: linear-gradient(135deg,var(--earth) 0%,var(--soil) 50%,var(--leaf) 100%);
+    color:#fff;padding:3rem 2rem 4rem;text-align:center;position:relative;overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;
+    background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .logo{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;letter-spacing:-1px;position:relative}
+  .logo span{color:var(--grain)}
+  .tagline{font-size:1.1rem;opacity:.85;margin-top:.5rem;font-weight:300;letter-spacing:.5px}
+  .hero-stats{display:flex;justify-content:center;gap:3rem;margin-top:2.5rem;flex-wrap:wrap}
+  .stat{text-align:center}
+  .stat-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--grain)}
+  .stat-lbl{font-size:.75rem;opacity:.7;text-transform:uppercase;letter-spacing:1px}
+
+  /* ---- NAV TABS ---- */
+  .nav-bar{background:#fff;border-bottom:2px solid var(--mist);position:sticky;top:0;z-index:100;
+    display:flex;justify-content:center;gap:0;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  .tab{padding:1rem 2.2rem;cursor:pointer;font-size:.9rem;font-weight:500;border-bottom:3px solid transparent;
+    transition:all .2s;color:var(--muted);letter-spacing:.3px;white-space:nowrap}
+  .tab:hover{color:var(--leaf);background:var(--sky)}
+  .tab.active{color:var(--leaf);border-bottom-color:var(--leaf);background:var(--sky);font-weight:600}
+
+  /* ---- SECTIONS ---- */
+  .section{display:none;max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem}
+  .section.active{display:block}
+  .section-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--earth);margin-bottom:.3rem}
+  .section-sub{color:var(--muted);margin-bottom:2rem;font-size:.95rem}
+
+  /* ---- CARDS ---- */
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem}
+  .card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(44,24,16,.07);
+    transition:transform .2s,box-shadow .2s;border:1px solid rgba(0,0,0,.04)}
+  .card:hover{transform:translateY(-4px);box-shadow:0 8px 28px rgba(44,24,16,.13)}
+  .card-img{height:160px;display:flex;align-items:center;justify-content:center;font-size:4rem;
+    background:linear-gradient(135deg,var(--mist),var(--sky))}
+  .card-body{padding:1.2rem}
+  .card-tag{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--leaf);font-weight:600;margin-bottom:.3rem}
+  .card-name{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;margin-bottom:.4rem}
+  .card-farmer{font-size:.82rem;color:var(--muted);margin-bottom:.6rem;display:flex;align-items:center;gap:.3rem}
+  .card-desc{font-size:.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.5}
+  .card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.8rem;padding-top:.8rem;
+    border-top:1px solid var(--mist)}
+  .price{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--harvest)}
+  .price small{font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:400;color:var(--muted)}
+  .stock{font-size:.75rem;color:var(--seedling);font-weight:600}
+
+  /* ---- BUTTONS ---- */
+  .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1.4rem;border-radius:8px;
+    font-size:.88rem;font-weight:600;cursor:pointer;border:none;transition:all .18s;letter-spacing:.2px}
+  .btn-primary{background:var(--leaf);color:#fff}
+  .btn-primary:hover{background:var(--earth);transform:translateY(-1px)}
+  .btn-secondary{background:transparent;color:var(--leaf);border:2px solid var(--leaf)}
+  .btn-secondary:hover{background:var(--leaf);color:#fff}
+  .btn-danger{background:#e74c3c;color:#fff}
+  .btn-danger:hover{background:#c0392b}
+  .btn-harvest{background:var(--harvest);color:#fff}
+  .btn-harvest:hover{background:var(--soil);color:#fff}
+  .btn-sm{padding:.45rem 1rem;font-size:.8rem}
+
+  /* ---- FORMS ---- */
+  .form-card{background:#fff;border-radius:20px;padding:2.5rem;box-shadow:0 4px 20px rgba(0,0,0,.06);
+    max-width:480px;border:1px solid rgba(0,0,0,.04)}
+  .form-row{margin-bottom:1.2rem}
+  label{display:block;font-size:.82rem;font-weight:600;color:var(--soil);margin-bottom:.4rem;letter-spacing:.2px;text-transform:uppercase}
+  input,select,textarea{width:100%;padding:.75rem 1rem;border:1.5px solid #e0d8cc;border-radius:8px;
+    font-size:.9rem;font-family:'DM Sans',sans-serif;background:#fafafa;transition:border .2s;color:var(--text)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--leaf);background:#fff}
+  textarea{resize:vertical;min-height:80px}
+  .form-two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+
+  /* ---- TABLES ---- */
+  .table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--mist)}
+  table{width:100%;border-collapse:collapse;background:#fff}
+  thead{background:var(--earth);color:#fff}
+  th{padding:.85rem 1rem;text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+  td{padding:.85rem 1rem;font-size:.88rem;border-bottom:1px solid var(--mist)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--sky)}
+
+  /* ---- BADGES ---- */
+  .badge{display:inline-block;padding:.3rem .75rem;border-radius:20px;font-size:.72rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+  .badge-placed{background:#e3f2fd;color:#1565c0}
+  .badge-confirmed{background:#fff8e1;color:#f57f17}
+  .badge-dispatched{background:#f3e5f5;color:#6a1b9a}
+  .badge-delivered{background:#e8f5e9;color:#2e7d32}
+  .badge-cancelled{background:#ffebee;color:#b71c1c}
+
+  /* ---- ALERTS ---- */
+  .alert{padding:1rem 1.25rem;border-radius:10px;font-size:.88rem;margin-bottom:1rem;border-left:4px solid}
+  .alert-success{background:#e8f5e9;border-color:var(--seedling);color:#1b5e20}
+  .alert-error{background:#ffebee;border-color:#e74c3c;color:#b71c1c}
+  .alert-info{background:#e3f2fd;border-color:#1565c0;color:#0d47a1}
+
+  /* ---- MODAL ---- */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;
+    align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+  .modal-overlay.open{display:flex}
+  .modal{background:#fff;border-radius:20px;padding:2.5rem;max-width:480px;width:90%;max-height:90vh;overflow-y:auto;
+    box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideIn .25s ease}
+  @keyframes slideIn{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .modal-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;margin-bottom:1.5rem;color:var(--earth)}
+
+  /* ---- DASHBOARD OVERVIEW ---- */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.2rem;margin-bottom:2rem}
+  .kpi{background:#fff;border-radius:16px;padding:1.5rem;border-left:4px solid var(--leaf);
+    box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .kpi.harvest{border-color:var(--harvest)}
+  .kpi.earth{border-color:var(--earth)}
+  .kpi.seedling{border-color:var(--seedling)}
+  .kpi-val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--earth)}
+  .kpi-lbl{font-size:.78rem;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-top:.2rem}
+
+  /* ---- MISC ---- */
+  .flex{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+  .search-bar{display:flex;gap:.75rem;margin-bottom:2rem;flex-wrap:wrap}
+  .search-bar input{max-width:340px}
+  .empty{text-align:center;padding:3rem 1rem;color:var(--muted)}
+  .empty-icon{font-size:3rem;margin-bottom:1rem}
+  .divider{height:1px;background:var(--mist);margin:1.5rem 0}
+  .chip{display:inline-block;padding:.25rem .75rem;border-radius:20px;background:var(--mist);font-size:.75rem;color:var(--soil);font-weight:500}
+  .logged-in-bar{background:linear-gradient(135deg,var(--leaf),var(--seedling));color:#fff;
+    padding:.6rem 1.5rem;font-size:.82rem;display:flex;align-items:center;justify-content:space-between;
+    display:none}
+  .logged-in-bar.show{display:flex}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="logo">Kisan<span>Mitra</span> 🌾</div>
+  <div class="tagline">Direct Farm-to-Consumer · No Middlemen · Fair Prices</div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num" id="h-farmers">3</div><div class="stat-lbl">Farmers</div></div>
+    <div class="stat"><div class="stat-num" id="h-products">5</div><div class="stat-lbl">Products</div></div>
+    <div class="stat"><div class="stat-num" id="h-orders">0</div><div class="stat-lbl">Orders</div></div>
+    <div class="stat"><div class="stat-num" id="h-customers">2</div><div class="stat-lbl">Customers</div></div>
+  </div>
+</div>
+
+<!-- Login bar -->
+<div class="logged-in-bar" id="loginBar">
+  <span>👤 Logged in as: <strong id="loginName"></strong> (<span id="loginRole"></span>)</span>
+  <button class="btn btn-sm" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4)" onclick="logout()">Logout</button>
+</div>
+
+<!-- Nav -->
+<div class="nav-bar">
+  <div class="tab active" onclick="showTab('market')">🛒 Market</div>
+  <div class="tab" onclick="showTab('farmer')">🌾 Farmer Portal</div>
+  <div class="tab" onclick="showTab('customer')">👤 Customer Portal</div>
+  <div class="tab" onclick="showTab('orders')">📦 My Orders</div>
+  <div class="tab" onclick="showTab('admin')">🔒 Admin</div>
+</div>
+
+<!-- ============================== MARKET ============================== -->
+<div class="section active" id="sec-market">
+  <div class="section-title">🌿 Farm Fresh Market</div>
+  <div class="section-sub">Browse agricultural products directly from verified farmers.</div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search products, farmers…" oninput="renderMarket()"/>
+    <button class="btn btn-secondary" onclick="renderMarket()">Search</button>
+  </div>
+
+  <div class="card-grid" id="marketGrid"></div>
+</div>
+
+<!-- ============================== FARMER PORTAL ============================== -->
+<div class="section" id="sec-farmer">
+  <div class="section-title">🌾 Farmer Portal</div>
+
+  <div id="farmerAuthArea">
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+      <!-- Register -->
+      <div class="form-card">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1.2rem;color:var(--earth)">New Farmer Registration</h3>
+        <div class="form-row"><label>Full Name</label><input id="f-name" placeholder="Raju Sharma"/></div>
+        <div class="form-two">
+          <div class="form-row"><label>Phone</label><input id="f-phone" placeholder="98765XXXXX"/></div>
+          <div class="form-row"><label>Password</label><input id="f-pass" type="password" placeholder="Min 6 chars"/></div>
+        </div>
+        <div class="form-row"><label>Village / Address</label><input id="f-addr" placeholder="Village, District, State"/></div>
+        <button class="btn btn-primary" onclick="registerFarmer()">Register as Farmer</button>
+        <div id="f-reg-msg" style="margin-top:.8rem"></div>
+      </div>
+      <!-- Login -->
+      <div class="form-card">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1.2rem;color:var(--earth)">Farmer Login</h3>
+        <div class="form-row"><label>Phone</label><input id="fl-phone" placeholder="Registered phone"/></div>
+        <div class="form-row"><label>Password</label><input id="fl-pass" type="password" placeholder="Password"/></div>
+        <button class="btn btn-harvest" onclick="loginFarmer()">Login</button>
+        <div id="fl-msg" style="margin-top:.8rem"></div>
+        <div class="divider"></div>
+        <p style="font-size:.8rem;color:var(--muted)">Demo: phone <strong>9876543210</strong> / pass <strong>farmer123</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="farmerDashboard" style="display:none">
+    <div class="kpi-grid" id="farmerKPIs"></div>
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1rem;color:var(--earth)">My Products</h3>
+    <div class="flex" style="margin-bottom:1rem">
+      <button class="btn btn-primary" onclick="openAddProduct()">+ Add Product</button>
+    </div>
+    <div class="table-wrap"><table id="farmerProductsTable"></table></div>
+    <div class="divider"></div>
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin:1.5rem 0 1rem;color:var(--earth)">Incoming Orders</h3>
+    <div class="table-wrap"><table id="farmerOrdersTable"></table></div>
+  </div>
+</div>
+
+<!-- ============================== CUSTOMER PORTAL ============================== -->
+<div class="section" id="sec-customer">
+  <div class="section-title">👤 Customer Portal</div>
+
+  <div id="customerAuthArea">
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+      <div class="form-card">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1.2rem;color:var(--earth)">New Customer Registration</h3>
+        <div class="form-row"><label>Full Name</label><input id="c-name" placeholder="Your name"/></div>
+        <div class="form-two">
+          <div class="form-row"><label>Phone</label><input id="c-phone" placeholder="Mobile number"/></div>
+          <div class="form-row"><label>Password</label><input id="c-pass" type="password" placeholder="Min 6 chars"/></div>
+        </div>
+        <div class="form-row"><label>Address</label><input id="c-addr" placeholder="City, State"/></div>
+        <button class="btn btn-primary" onclick="registerCustomer()">Register</button>
+        <div id="c-reg-msg" style="margin-top:.8rem"></div>
+      </div>
+      <div class="form-card">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1.2rem;color:var(--earth)">Customer Login</h3>
+        <div class="form-row"><label>Phone</label><input id="cl-phone" placeholder="Registered phone"/></div>
+        <div class="form-row"><label>Password</label><input id="cl-pass" type="password" placeholder="Password"/></div>
+        <button class="btn btn-harvest" onclick="loginCustomer()">Login</button>
+        <div id="cl-msg" style="margin-top:.8rem"></div>
+        <div class="divider"></div>
+        <p style="font-size:.8rem;color:var(--muted)">Demo: phone <strong>8800112233</strong> / pass <strong>amit123</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="customerDashboard" style="display:none">
+    <div class="alert alert-info">✅ You are logged in as a customer. Visit the <strong>Market</strong> tab to browse and buy products.</div>
+  </div>
+</div>
+
+<!-- ============================== ORDERS ============================== -->
+<div class="section" id="sec-orders">
+  <div class="section-title">📦 Order Tracking</div>
+  <div class="section-sub">Track your purchases from farm to doorstep.</div>
+  <div id="ordersContent">
+    <div class="empty"><div class="empty-icon">🔒</div>Please login as a customer to view your orders.</div>
+  </div>
+</div>
+
+<!-- ============================== ADMIN ============================== -->
+<div class="section" id="sec-admin">
+  <div class="section-title">🔒 Admin Panel</div>
+
+  <div id="adminAuthArea">
+    <div class="form-card">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1.2rem;color:var(--earth)">Admin Login</h3>
+      <div class="form-row"><label>Username</label><input id="a-user" placeholder="admin"/></div>
+      <div class="form-row"><label>Password</label><input id="a-pass" type="password" placeholder="admin123"/></div>
+      <button class="btn btn-danger" onclick="loginAdmin()">Login as Admin</button>
+      <div id="a-msg" style="margin-top:.8rem"></div>
+    </div>
+  </div>
+
+  <div id="adminDashboard" style="display:none">
+    <div class="kpi-grid" id="adminKPIs"></div>
+
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin:1.5rem 0 .8rem;color:var(--earth)">All Farmers</h3>
+    <div class="table-wrap"><table id="adminFarmersTable"></table></div>
+
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin:2rem 0 .8rem;color:var(--earth)">All Customers</h3>
+    <div class="table-wrap"><table id="adminCustomersTable"></table></div>
+
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin:2rem 0 .8rem;color:var(--earth)">All Orders</h3>
+    <div class="table-wrap"><table id="adminOrdersTable"></table></div>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <div class="modal-title">🛒 Place Order</div>
+    <div id="orderProductInfo" style="margin-bottom:1.5rem;padding:1rem;background:var(--mist);border-radius:10px"></div>
+    <div class="form-row"><label>Quantity</label><input type="number" id="orderQty" min="1" value="1" oninput="updateOrderTotal()"/></div>
+    <div id="orderTotal" style="font-size:1.1rem;font-weight:600;color:var(--harvest);margin-bottom:1.5rem"></div>
+    <div style="display:flex;gap:.75rem">
+      <button class="btn btn-primary" onclick="confirmOrder()">Confirm Order</button>
+      <button class="btn btn-secondary" onclick="closeModal('orderModal')">Cancel</button>
+    </div>
+    <div id="order-msg" style="margin-top:.8rem"></div>
+  </div>
+</div>
+
+<!-- ADD PRODUCT MODAL -->
+<div class="modal-overlay" id="addProductModal">
+  <div class="modal">
+    <div class="modal-title">+ Add New Product</div>
+    <div class="form-row"><label>Product Name</label><input id="ap-name" placeholder="e.g. Organic Wheat (1kg)"/></div>
+    <div class="form-two">
+      <div class="form-row"><label>Price (₹)</label><input type="number" id="ap-price" min="1" placeholder="25"/></div>
+      <div class="form-row"><label>Quantity</label><input type="number" id="ap-qty" min="0" placeholder="100"/></div>
+    </div>
+    <div class="form-row"><label>Description</label><textarea id="ap-desc" placeholder="Fresh, organic, directly from farm…"></textarea></div>
+    <div style="display:flex;gap:.75rem">
+      <button class="btn btn-primary" onclick="addProduct()">Add Product</button>
+      <button class="btn btn-secondary" onclick="closeModal('addProductModal')">Cancel</button>
+    </div>
+    <div id="ap-msg" style="margin-top:.8rem"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA STORE (in-memory simulation)
+// ============================================================
+const DB = {
+  farmers: [
+    {id:1, name:'Raju Sharma',  phone:'9876543210', address:'Village Sundarpur, Rajasthan', password:'farmer123'},
+    {id:2, name:'Meena Patel',  phone:'9123456780', address:'Anand District, Gujarat',      password:'meena456'},
+    {id:3, name:'Vijay Kumar',  phone:'9988776655', address:'Ludhiana, Punjab',             password:'vijay789'},
+  ],
+  customers: [
+    {id:1, name:'Amit Gupta',  phone:'8800112233', address:'Sector 12, Delhi',        password:'amit123'},
+    {id:2, name:'Priya Singh', phone:'7700998877', address:'Koramangala, Bangalore', password:'priya456'},
+  ],
+  products: [
+    {id:1, farmerId:1, name:'Wheat (1 kg)',           price:25,  qty:500, desc:'Fresh Rajasthani wheat, pesticide-free', emoji:'🌾'},
+    {id:2, farmerId:1, name:'Bajra (1 kg)',            price:30,  qty:300, desc:'Organic bajra directly from farm',       emoji:'🌿'},
+    {id:3, farmerId:2, name:'Groundnut Oil (1 L)',     price:180, qty:100, desc:'Cold-pressed, pure groundnut oil',       emoji:'🫒'},
+    {id:4, farmerId:2, name:'Turmeric Powder (100g)',  price:45,  qty:200, desc:'Pure turmeric ground fresh',             emoji:'🟡'},
+    {id:5, farmerId:3, name:'Basmati Rice (1 kg)',     price:90,  qty:400, desc:'Premium aged basmati from Punjab',       emoji:'🍚'},
+  ],
+  orders: [],
+  nextFarmerId:    4,
+  nextCustomerId:  3,
+  nextProductId:   6,
+  nextOrderId:     1,
+};
+
+let session = { role: null, user: null }; // role: farmer|customer|admin
+let orderingProductId = null;
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function getFarmer(id)  { return DB.farmers.find(f=>f.id===id); }
+function getProduct(id) { return DB.products.find(p=>p.id===id); }
+
+function alert(el, msg, type='success') {
+  const div = document.getElementById(el);
+  if (!div) return;
+  div.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  setTimeout(()=>div.innerHTML='', 4500);
+}
+
+function badge(status) {
+  return `<span class="badge badge-${status.toLowerCase()}">${status}</span>`;
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  event.target.classList.add('active');
+  if(name==='market')  renderMarket();
+  if(name==='orders')  renderMyOrders();
+  if(name==='farmer' && session.role==='farmer') renderFarmerDashboard();
+  if(name==='admin'  && session.role==='admin')  renderAdminDashboard();
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ============================================================
+// MARKET
+// ============================================================
+function renderMarket() {
+  const kw = (document.getElementById('searchInput').value || '').toLowerCase();
+  const products = DB.products.filter(p =>
+    p.qty > 0 && (p.name.toLowerCase().includes(kw) || getFarmer(p.farmerId).name.toLowerCase().includes(kw))
+  );
+  const grid = document.getElementById('marketGrid');
+  if (!products.length) { grid.innerHTML = '<div class="empty"><div class="empty-icon">🌱</div>No products found.</div>'; return; }
+  grid.innerHTML = products.map(p => {
+    const farmer = getFarmer(p.farmerId);
+    return `
+    <div class="card">
+      <div class="card-img">${p.emoji}</div>
+      <div class="card-body">
+        <div class="card-tag">Fresh Produce</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-farmer">🧑‍🌾 ${farmer.name} · <span class="chip">${farmer.address.split(',').pop().trim()}</span></div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-footer">
+          <div><div class="price">₹${p.price} <small>/ unit</small></div><div class="stock">✅ ${p.qty} in stock</div></div>
+          <button class="btn btn-primary btn-sm" onclick="buyProduct(${p.id})">Buy Now</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateHeroStats();
+}
+
+function buyProduct(productId) {
+  if (!session.user || session.role !== 'customer') {
+    showLoginPrompt(); return;
+  }
+  orderingProductId = productId;
+  const p = getProduct(productId);
+  const farmer = getFarmer(p.farmerId);
+  document.getElementById('orderProductInfo').innerHTML = `
+    <div style="font-size:1.4rem;margin-bottom:.3rem">${p.emoji} <strong>${p.name}</strong></div>
+    <div style="color:var(--muted);font-size:.85rem">Farmer: ${farmer.name} · ${farmer.address}</div>
+    <div style="color:var(--harvest);font-weight:700;font-size:1.1rem;margin-top:.4rem">₹${p.price} per unit</div>
+    <div style="color:var(--seedling);font-size:.8rem">${p.qty} units available</div>`;
+  document.getElementById('orderQty').value = 1;
+  document.getElementById('orderQty').max = p.qty;
+  updateOrderTotal();
+  document.getElementById('order-msg').innerHTML = '';
+  openModal('orderModal');
+}
+
+function updateOrderTotal() {
+  const qty = parseInt(document.getElementById('orderQty').value) || 0;
+  if (!orderingProductId) return;
+  const p = getProduct(orderingProductId);
+  document.getElementById('orderTotal').textContent = `Total: ₹${(p.price * qty).toFixed(2)}`;
+}
+
+function confirmOrder() {
+  if (!session.user || session.role !== 'customer') return;
+  const qty = parseInt(document.getElementById('orderQty').value);
+  const p   = getProduct(orderingProductId);
+  if (!qty || qty < 1) { alert('order-msg','Please enter a valid quantity.','error'); return; }
+  if (qty > p.qty)     { alert('order-msg','Insufficient stock!','error'); return; }
+
+  p.qty -= qty;
+  const order = {
+    id: DB.nextOrderId++, customerId: session.user.id, productId: p.id,
+    qty, total: p.price * qty, status:'PLACED', date: new Date().toLocaleString()
+  };
+  DB.orders.push(order);
+  alert('order-msg',`✅ Order #${order.id} placed! Total: ₹${order.total.toFixed(2)}`,'success');
+  updateHeroStats();
+  setTimeout(()=>closeModal('orderModal'), 2000);
+}
+
+// ============================================================
+// FARMER
+// ============================================================
+function registerFarmer() {
+  const name = document.getElementById('f-name').value.trim();
+  const phone= document.getElementById('f-phone').value.trim();
+  const pass = document.getElementById('f-pass').value;
+  const addr = document.getElementById('f-addr').value.trim();
+  if (!name||!phone||!pass) { alert('f-reg-msg','All fields required.','error'); return; }
+  if (pass.length < 6)      { alert('f-reg-msg','Password too short.','error'); return; }
+  if (DB.farmers.find(f=>f.phone===phone)) { alert('f-reg-msg','Phone already registered.','error'); return; }
+  const farmer = {id: DB.nextFarmerId++, name, phone, address:addr, password:pass};
+  DB.farmers.push(farmer);
+  alert('f-reg-msg',`✅ Registered! Welcome, ${name}. Now login.`,'success');
+  updateHeroStats();
+}
+
+function loginFarmer() {
+  const phone = document.getElementById('fl-phone').value.trim();
+  const pass  = document.getElementById('fl-pass').value;
+  const farmer = DB.farmers.find(f=>f.phone===phone && f.password===pass);
+  if (!farmer) { alert('fl-msg','Invalid phone or password.','error'); return; }
+  session = {role:'farmer', user:farmer};
+  showLoginBar(farmer.name, 'Farmer');
+  document.getElementById('farmerAuthArea').style.display='none';
+  document.getElementById('farmerDashboard').style.display='block';
+  renderFarmerDashboard();
+}
+
+function renderFarmerDashboard() {
+  if (!session.user || session.role!=='farmer') return;
+  const farmer = session.user;
+  const myProducts = DB.products.filter(p=>p.farmerId===farmer.id);
+  const myOrders   = DB.orders.filter(o=>myProducts.some(p=>p.id===o.productId));
+  const revenue    = myOrders.filter(o=>o.status!=='CANCELLED').reduce((s,o)=>s+o.total,0);
+
+  document.getElementById('farmerKPIs').innerHTML = `
+    <div class="kpi"><div class="kpi-val">${myProducts.length}</div><div class="kpi-lbl">My Products</div></div>
+    <div class="kpi harvest"><div class="kpi-val">${myOrders.length}</div><div class="kpi-lbl">Total Orders</div></div>
+    <div class="kpi earth"><div class="kpi-val">₹${revenue.toFixed(0)}</div><div class="kpi-lbl">Revenue</div></div>
+    <div class="kpi seedling"><div class="kpi-val">${myProducts.reduce((s,p)=>s+p.qty,0)}</div><div class="kpi-lbl">Stock Units</div></div>`;
+
+  // Products table
+  const pt = document.getElementById('farmerProductsTable');
+  if (!myProducts.length) { pt.innerHTML='<tr><td colspan="6" class="empty">No products yet.</td></tr>'; }
+  else {
+    pt.innerHTML = `<thead><tr><th>ID</th><th>Product</th><th>Price</th><th>Stock</th><th>Description</th><th>Actions</th></tr></thead><tbody>`+
+      myProducts.map(p=>`<tr>
+        <td>${p.id}</td><td>${p.emoji} ${p.name}</td><td>₹${p.price}</td><td>${p.qty}</td>
+        <td style="max-width:200px;font-size:.8rem">${p.desc}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Delete</button></td>
+      </tr>`).join('') + '</tbody>';
+  }
+
+  // Orders table
+  const ot = document.getElementById('farmerOrdersTable');
+  if (!myOrders.length) { ot.innerHTML='<tr><td colspan="6" class="empty">No orders received.</td></tr>'; }
+  else {
+    ot.innerHTML = `<thead><tr><th>Order ID</th><th>Product</th><th>Customer</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead><tbody>`+
+      myOrders.map(o=>{
+        const prod = getProduct(o.productId);
+        const cust = DB.customers.find(c=>c.id===o.customerId);
+        return `<tr><td>#${o.id}</td><td>${prod?.name||'-'}</td><td>${cust?.name||'-'}</td>
+          <td>${o.qty}</td><td>₹${o.total.toFixed(2)}</td>
+          <td>${badge(o.status)}
+          <select onchange="updateOrderStatus(${o.id},this.value)" style="margin-left:.5rem;font-size:.75rem;padding:.2rem">
+            ${['PLACED','CONFIRMED','DISPATCHED','DELIVERED','CANCELLED'].map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${s}</option>`).join('')}
+          </select></td></tr>`;
+      }).join('') + '</tbody>';
+  }
+}
+
+function openAddProduct() { document.getElementById('ap-msg').innerHTML=''; openModal('addProductModal'); }
+
+function addProduct() {
+  const name  = document.getElementById('ap-name').value.trim();
+  const price = parseFloat(document.getElementById('ap-price').value);
+  const qty   = parseInt(document.getElementById('ap-qty').value);
+  const desc  = document.getElementById('ap-desc').value.trim();
+  if (!name||!price||isNaN(qty)) { alert('ap-msg','Fill all required fields.','error'); return; }
+  const emojis=['🌾','🥬','🍅','🫒','🌿','🍚','🥕','🌽','🍋','🧅'];
+  DB.products.push({id:DB.nextProductId++, farmerId:session.user.id, name, price, qty, desc, emoji:emojis[Math.floor(Math.random()*emojis.length)]});
+  alert('ap-msg','✅ Product added!','success');
+  setTimeout(()=>{closeModal('addProductModal');renderFarmerDashboard();renderMarket();},1200);
+}
+
+function deleteProduct(pid) {
+  if (!confirm('Delete this product?')) return;
+  const idx = DB.products.findIndex(p=>p.id===pid);
+  if (idx>-1) DB.products.splice(idx,1);
+  renderFarmerDashboard(); renderMarket();
+}
+
+function updateOrderStatus(orderId, newStatus) {
+  const order = DB.orders.find(o=>o.id===orderId);
+  if (order) order.status = newStatus;
+  renderFarmerDashboard();
+}
+
+// ============================================================
+// CUSTOMER
+// ============================================================
+function registerCustomer() {
+  const name  = document.getElementById('c-name').value.trim();
+  const phone = document.getElementById('c-phone').value.trim();
+  const pass  = document.getElementById('c-pass').value;
+  const addr  = document.getElementById('c-addr').value.trim();
+  if (!name||!phone||!pass) { alert('c-reg-msg','All fields required.','error'); return; }
+  if (DB.customers.find(c=>c.phone===phone)) { alert('c-reg-msg','Phone already registered.','error'); return; }
+  const customer = {id:DB.nextCustomerId++, name, phone, address:addr, password:pass};
+  DB.customers.push(customer);
+  alert('c-reg-msg',`✅ Welcome, ${name}! Now login.`,'success');
+  updateHeroStats();
+}
+
+function loginCustomer() {
+  const phone = document.getElementById('cl-phone').value.trim();
+  const pass  = document.getElementById('cl-pass').value;
+  const cust  = DB.customers.find(c=>c.phone===phone && c.password===pass);
+  if (!cust) { alert('cl-msg','Invalid credentials.','error'); return; }
+  session = {role:'customer', user:cust};
+  showLoginBar(cust.name, 'Customer');
+  document.getElementById('customerAuthArea').style.display='none';
+  document.getElementById('customerDashboard').style.display='block';
+  alert('cl-msg',`Welcome, ${cust.name}!`,'success');
+}
+
+function renderMyOrders() {
+  const content = document.getElementById('ordersContent');
+  if (!session.user || session.role!=='customer') {
+    content.innerHTML='<div class="empty"><div class="empty-icon">🔒</div>Please login as a customer first.</div>';
+    return;
+  }
+  const myOrders = DB.orders.filter(o=>o.customerId===session.user.id);
+  if (!myOrders.length) { content.innerHTML='<div class="empty"><div class="empty-icon">📦</div>No orders placed yet. Visit the Market to shop!</div>'; return; }
+
+  content.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Product</th><th>Farmer</th><th>Qty</th><th>Total</th><th>Date</th><th>Status</th></tr></thead><tbody>'+
+    myOrders.map(o=>{
+      const p = getProduct(o.productId);
+      const f = p ? getFarmer(p.farmerId) : null;
+      return `<tr><td><strong>#${o.id}</strong></td><td>${p?p.emoji+' '+p.name:'-'}</td>
+        <td>${f?.name||'-'}</td><td>${o.qty}</td><td>₹${o.total.toFixed(2)}</td>
+        <td style="font-size:.78rem">${o.date}</td><td>${badge(o.status)}</td></tr>`;
+    }).join('')+'</tbody></table></div>';
+}
+
+// ============================================================
+// ADMIN
+// ============================================================
+function loginAdmin() {
+  const user = document.getElementById('a-user').value;
+  const pass = document.getElementById('a-pass').value;
+  if (user==='admin' && pass==='admin123') {
+    session = {role:'admin', user:{name:'Administrator'}};
+    showLoginBar('Administrator', 'Admin');
+    document.getElementById('adminAuthArea').style.display='none';
+    document.getElementById('adminDashboard').style.display='block';
+    renderAdminDashboard();
+  } else { alert('a-msg','Invalid admin credentials.','error'); }
+}
+
+function renderAdminDashboard() {
+  const totalRevenue = DB.orders.filter(o=>o.status!=='CANCELLED').reduce((s,o)=>s+o.total,0);
+  document.getElementById('adminKPIs').innerHTML = `
+    <div class="kpi"><div class="kpi-val">${DB.farmers.length}</div><div class="kpi-lbl">Farmers</div></div>
+    <div class="kpi harvest"><div class="kpi-val">${DB.customers.length}</div><div class="kpi-lbl">Customers</div></div>
+    <div class="kpi earth"><div class="kpi-val">${DB.products.length}</div><div class="kpi-lbl">Products</div></div>
+    <div class="kpi seedling"><div class="kpi-val">${DB.orders.length}</div><div class="kpi-lbl">Total Orders</div></div>
+    <div class="kpi harvest" style="border-color:#9b59b6"><div class="kpi-val">₹${totalRevenue.toFixed(0)}</div><div class="kpi-lbl">Platform Revenue</div></div>`;
+
+  document.getElementById('adminFarmersTable').innerHTML =
+    `<thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Address</th><th>Products</th></tr></thead><tbody>`+
+    DB.farmers.map(f=>`<tr><td>${f.id}</td><td>🧑‍🌾 ${f.name}</td><td>${f.phone}</td><td>${f.address}</td>
+      <td>${DB.products.filter(p=>p.farmerId===f.id).length}</td></tr>`).join('')+'</tbody>';
+
+  document.getElementById('adminCustomersTable').innerHTML =
+    `<thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Address</th><th>Orders</th></tr></thead><tbody>`+
+    DB.customers.map(c=>`<tr><td>${c.id}</td><td>👤 ${c.name}</td><td>${c.phone}</td><td>${c.address}</td>
+      <td>${DB.orders.filter(o=>o.customerId===c.id).length}</td></tr>`).join('')+'</tbody>';
+
+  if (!DB.orders.length) {
+    document.getElementById('adminOrdersTable').innerHTML = '<tr><td colspan="7" class="empty">No orders yet.</td></tr>';
+  } else {
+    document.getElementById('adminOrdersTable').innerHTML =
+      `<thead><tr><th>ID</th><th>Product</th><th>Customer</th><th>Farmer</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead><tbody>`+
+      DB.orders.map(o=>{
+        const p=getProduct(o.productId); const c=DB.customers.find(x=>x.id===o.customerId); const f=p?getFarmer(p.farmerId):null;
+        return `<tr><td>#${o.id}</td><td>${p?p.name:'-'}</td><td>${c?.name||'-'}</td><td>${f?.name||'-'}</td>
+          <td>${o.qty}</td><td>₹${o.total.toFixed(2)}</td><td>${badge(o.status)}</td></tr>`;
+      }).join('')+'</tbody>';
+  }
+}
+
+// ============================================================
+// SESSION
+// ============================================================
+function showLoginBar(name, role) {
+  document.getElementById('loginName').textContent = name;
+  document.getElementById('loginRole').textContent = role;
+  document.getElementById('loginBar').classList.add('show');
+}
+
+function logout() {
+  session = {role:null, user:null};
+  document.getElementById('loginBar').classList.remove('show');
+  document.getElementById('farmerDashboard').style.display='none';
+  document.getElementById('farmerAuthArea').style.display='block';
+  document.getElementById('customerDashboard').style.display='none';
+  document.getElementById('customerAuthArea').style.display='block';
+  document.getElementById('adminDashboard').style.display='none';
+  document.getElementById('adminAuthArea').style.display='block';
+}
+
+function showLoginPrompt() {
+  const t = document.getElementById('loginBar');
+  t.style.background='linear-gradient(135deg,#e74c3c,#c0392b)';
+  t.classList.add('show');
+  document.getElementById('loginName').textContent='Please login as a Customer first.';
+  document.getElementById('loginRole').textContent='';
+  setTimeout(()=>{
+    if (!session.user) t.classList.remove('show');
+    t.style.background='';
+  }, 3000);
+}
+
+function updateHeroStats() {
+  document.getElementById('h-farmers').textContent = DB.farmers.length;
+  document.getElementById('h-products').textContent = DB.products.filter(p=>p.qty>0).length;
+  document.getElementById('h-orders').textContent = DB.orders.length;
+  document.getElementById('h-customers').textContent = DB.customers.length;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderMarket();
+</script>
+</body>
+</html>
